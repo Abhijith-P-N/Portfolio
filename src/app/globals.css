@@ -1,26 +1,210 @@
 @import "tailwindcss";
 
+/* -------- night (default) — graphite text on black -------- */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #040404;
+  --surface: #0b0b0d;
+  --surface-2: #141417;
+  --border: #2c2c33;
+  --foreground: #ececf0;
+  --muted: #9a9aa3;
+  --accent: #ffffff;
+  --accent-dim: #dcdce4;
+  --accent-cyan: #c6c6d2;
+  --danger: #e4e4ea;
+  --warning: #c0c0c8;
+  --mono: var(--font-mono, ui-monospace, "SFMono-Regular", Menlo, monospace);
+  --sans: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+  --grid: rgba(236, 236, 240, 0.035);
+}
+
+/* -------- B&W override for outer page (outside terminal) -------- */
+[data-bw] {
+  --background: #000000;
+  --surface: #0a0a0a;
+  --surface-2: #111111;
+  --border: #262626;
+  --foreground: #f5f5f5;
+  --muted: #8a8a8a;
+  --accent: #ffffff;
+  --accent-dim: #e5e5e5;
+  --accent-cyan: #d4d4d4;
+  --danger: #e8e8e8;
+  --warning: #c9c9c9;
+  --grid: rgba(255, 255, 255, 0.028);
+}
+
+/* -------- cyber — classic green text on black -------- */
+[data-theme="cyber"] {
+  --background: #000000;
+  --surface: #040906;
+  --surface-2: #0a120c;
+  --border: #12351f;
+  --foreground: #33ff66;
+  --muted: #2fa056;
+  --accent: #00ff41;
+  --accent-dim: #2ecc71;
+  --accent-cyan: #5cff9a;
+  --danger: #67ff9a;
+  --warning: #3fcf7a;
+  --grid: rgba(0, 255, 65, 0.045);
+}
+
+/* -------- day — inverted light terminal -------- */
+[data-theme="day"] {
+  --background: #c8c8cc;
+  --surface: #e4e4e8;
+  --surface-2: #eeeef1;
+  --border: #9a9aa2;
+  --foreground: #141416;
+  --muted: #5a5a62;
+  --accent: #000000;
+  --accent-dim: #333338;
+  --accent-cyan: #3a3a40;
+  --danger: #111114;
+  --warning: #222226;
+  --grid: rgba(20, 20, 22, 0.05);
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-dim: var(--accent-dim);
+  --color-accent-cyan: var(--accent-cyan);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --color-grid: var(--grid);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Subtle background grid */
+.cyber-grid {
+  background-image:
+    linear-gradient(to right, var(--color-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-grid) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* Terminal scrollbar */
+.term-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.term-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.term-scroll::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 0;
+}
+
+.term-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Selection */
+::selection {
+  background: rgba(0, 255, 65, 0.25);
+  color: #000;
+}
+[data-theme="night"] ::selection {
+  background: rgba(0, 0, 0, 0.85);
+  color: #fff;
+}
+
+/* Blinking cursor */
+@keyframes blink-cursor {
+
+  0%,
+  49% {
+    opacity: 1;
+  }
+
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.cursor-blink {
+  animation: blink-cursor 1.05s steps(1) infinite;
+}
+
+/* Scan lines overlay for terminal window */
+.term-overlay::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom,
+      rgba(0, 0, 0, 0) 0px,
+      rgba(0, 0, 0, 0) 2px,
+      rgba(0, 0, 0, 0.08) 3px);
+}
+
+/* Focus visibility */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Terminal input: no focus ring/border — keep it seamless */
+.term-input:focus,
+.term-input:focus-visible {
+  outline: none !important;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+/* Terminal typography */
+.term-scroll,
+.term-scroll *,
+.term-input {
+  font-family: var(--mono);
+}
+
+/* ASCII banner */
+.ascii-banner {
+  font-family: "Courier New", "SFMono-Regular", Menlo, Consolas, monospace;
+  white-space: pre;
+  letter-spacing: 0;
+  word-spacing: 0;
+  line-height: 1;
+  font-variant-ligatures: none;
+  text-rendering: geometricPrecision;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }
